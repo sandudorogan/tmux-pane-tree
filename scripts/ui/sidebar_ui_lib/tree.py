@@ -8,6 +8,10 @@ from .core import STATE_DIR, configured_sidebar_width, is_sidebar_pane, run_tmux
 from .status import badge_for_status, effective_pane_status, live_agent_app, normalize_token, pane_display_label, pane_icon, window_display_name
 
 
+def with_row_icon(icon: str, name: str) -> str:
+    return f"{icon} {name}" if icon else name
+
+
 def ordered_sessions(sessions: OrderedDict[str, dict]) -> list[dict]:
     configured_order = [name.strip() for name in tmux_option_value("session_order").split(",") if name.strip()]
     if not configured_order:
@@ -130,13 +134,15 @@ def load_tree() -> list[dict]:
     sessions = filtered_sessions
 
     hide_panes = tmux_option_value("hide_panes").lower() in ("on", "1", "true", "yes")
+    session_icon = tmux_option_value("icon_session")
+    window_icon = tmux_option_value("icon_window")
 
     rows: list[dict] = []
     session_items = ordered_sessions(sessions)
     for session_index, session in enumerate(session_items):
         session_last = session_index == len(session_items) - 1
         session_prefix = "   " if session_last else "│  "
-        rows.append({"kind": "session", "session": session["name"], "text": f"{'└─' if session_last else '├─'} {session['name']}"})
+        rows.append({"kind": "session", "session": session["name"], "text": f"{'└─' if session_last else '├─'} {with_row_icon(session_icon, session['name'])}"})
 
         windows = list(session["windows"].values())
         for window_index, window in enumerate(windows):
@@ -159,7 +165,7 @@ def load_tree() -> list[dict]:
                 "kind": "window",
                 "session": session["name"],
                 "window": window["id"],
-                "text": f"{session_prefix}{'└─' if window_last else '├─'} {display_name}",
+                "text": f"{session_prefix}{'└─' if window_last else '├─'} {with_row_icon(window_icon, display_name)}",
             }
             if hide_panes and not visible_panes:
                 window_row["pane_id"] = window["id"]

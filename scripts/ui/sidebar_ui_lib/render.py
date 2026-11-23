@@ -16,6 +16,8 @@ from .tree import find_selected_row_index, render_rows, truncate_line
 COLOR_PAIR_SESSION = 1
 COLOR_PAIR_WINDOW = 2
 COLOR_PAIR_PANE = 3
+COLOR_PAIR_TREE = 4
+_tree_attr = 0
 DEFAULT_COLOR_FG = "ffffff"
 _HEX_COLOR_RE = re.compile(r"#([0-9a-fA-F]{6})")
 _CUBE_VALUES = [0, 95, 135, 175, 215, 255]
@@ -180,6 +182,13 @@ def init_sidebar_colors() -> tuple[int, int, int, int]:
     curses.init_pair(COLOR_PAIR_SESSION, _define_color(240, session_hex), -1)
     curses.init_pair(COLOR_PAIR_WINDOW, _define_color(241, window_hex), -1)
     curses.init_pair(COLOR_PAIR_PANE, _define_color(242, pane_hex), -1)
+    global _tree_attr
+    tree_hex = _option_hex_suffix("color_tree")
+    if tree_hex:
+        curses.init_pair(COLOR_PAIR_TREE, _define_color(243, tree_hex), -1)
+        _tree_attr = curses.color_pair(COLOR_PAIR_TREE)
+    else:
+        _tree_attr = 0
     return (
         curses.A_BOLD,
         curses.color_pair(COLOR_PAIR_SESSION),
@@ -329,7 +338,8 @@ def _draw_screen(
         is_selected = selected_row is not None and row_idx == selected_row
         is_match = bool(search_matches) and row_idx in search_matches
         label_start = _label_start(line)
-        stdscr.addnstr(y, 0, line[:label_start], width)
+        # The selected row keeps the default color so its marker stays visible.
+        stdscr.addnstr(y, 0, line[:label_start], width, 0 if is_selected else _tree_attr)
         remaining = width - label_start
         if remaining > 0 and label_start < len(line):
             label = line[label_start:]
