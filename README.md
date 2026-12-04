@@ -43,11 +43,10 @@ the parent chat is idle or its completion hook has cleared the worker count.
 The badge clears when the hint disappears. Permission requests and errors
 keep their badges while background work continues.
 
-Opening the agent overview with the left arrow in Codex or Claude Code shows
-`≡` beside the pane name. It replaces the task badge while the overview is
-open and clears when you return to a chat. Detection uses Codex's visible
-command-center header and Claude's agent-view title or navigation hints;
-no additional hooks are needed. Updates follow the sidebar's two-second refresh.
+In Codex's split command center, the badge follows the selected chat.
+`Working` shows `⏳`, `Needs you` shows `❓`, `Ready` shows `✅`, and
+`Inactive` clears the badge. The full-screen agent overview in Codex or
+Claude Code shows `≡`. The sidebar refreshes every two seconds.
 
 ```text
   ├─ codex ≡     agent overview

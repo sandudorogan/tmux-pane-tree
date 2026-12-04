@@ -282,6 +282,26 @@ def canonical_pane_app(command: str, title: str, state: dict | None) -> str:
     return ""
 
 
+def codex_terminal_status(capture: str) -> str:
+    if re.match(r"\s*Agent command center\s+Group:", capture):
+        return "command-center"
+    if re.match(r"\s*Command Center[ \t]+by\b", capture):
+        lines = capture.lstrip().splitlines()
+        if "│" not in lines[0]:
+            return "command-center"
+        columns = [line.partition("│") for line in lines]
+        statuses = {"Working": "running", "Needs you": "needs-input", "Ready": "done", "Inactive": "idle"}
+        for (row, _, _), (detail, _, _) in zip(columns, columns[1:]):
+            if row.lstrip().startswith("› "):
+                label = detail.partition(" ·")[0].strip()
+                if label in statuses:
+                    return statuses[label]
+        capture = "\n".join(chat for _, _, chat in columns)
+    if re.search(r"^[ \t]*[•·] [^\n]+ \(\d[^()\n]*[•·] esc to interrupt\)(?: · [^\n]*)?[ \t]*$", capture, re.MULTILINE):
+        return "running"
+    return ""
+
+
 def agent_terminal_status(pane_id: str, app: str, title: str) -> str:
     if app == "claude" and re.search(r"(?:^| · )claude agents$", title.strip(), re.IGNORECASE):
         return "command-center"
@@ -303,11 +323,7 @@ def agent_terminal_status(pane_id: str, app: str, title: str) -> str:
         if re.match(r"\s*⏵⏵.*?·\s*↓\s+to\s+manage(?:\s|$)", task_footer, re.DOTALL):
             return "subagent-running"
         return ""
-    if re.match(r"\s*Agent command center\s+Group:", capture):
-        return "command-center"
-    if re.search(r"^\s*[•·]\s+Working \([^)]*esc to interrupt\)\s*$", capture, re.MULTILINE):
-        return "running"
-    return ""
+    return codex_terminal_status(capture)
 
 
 def effective_pane_status(pane_id: str, command: str, title: str, state: dict | None) -> str:

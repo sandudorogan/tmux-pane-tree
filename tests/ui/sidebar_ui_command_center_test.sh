@@ -105,6 +105,27 @@ from unittest.mock import patch
 from scripts.ui.sidebar_ui_lib.status import effective_pane_status
 
 center = "  Agent command center  Group: Project  g\n   All 0   Needs you 0\n"
+split = """  Command Center  by Project   │ › Continue
+   All 3   Needs you 1      ›  │
+  ───────────────────────────  │
+    ● Another chat             │
+      Working · main           │
+  › ○ Selected chat            │
+      {label:<25}│
+"""
+for label, expected in (("Working", "running"), ("Needs you · main", "needs-input"),
+                        ("Ready · main", "done"), ("Inactive", "idle")):
+    with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value=split.format(label=label)):
+        assert effective_pane_status("%1", "codex", "project", {"status": "error"}) == expected
+
+for chat, expected in (("• Working (1s • esc to interrupt)", "running"), ("› Continue", "done")):
+    capture = split.format(label="").replace("› Continue", chat)
+    with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value=capture):
+        assert effective_pane_status("%1", "codex", "project", {"status": "done"}) == expected
+
+with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value="  Command Center  by Project\n   All 0"):
+    assert effective_pane_status("%1", "codex", "project", None) == "command-center"
+
 for state_status in ("idle", "running", "subagent-running", "needs-input", "done", "error"):
     with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value=center):
         assert effective_pane_status("%1", "codex", "project", {"status": state_status}) == "command-center"
@@ -128,6 +149,8 @@ with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", side_effect=OSError):
     assert effective_pane_status("%1", "codex", "project", {"status": "done"}) == "done"
     assert effective_pane_status("%2", "claude", "⠂ Claude Code", None) == "running"
 
-with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value="• Working (15s • esc to interrupt)\n"):
-    assert effective_pane_status("%1", "codex", "project", {"status": "done"}) == "running"
+for activity in ("• Working (15s • esc to interrupt)",
+                 "• Reviewing approval request (6m 05s • esc to interrupt) · 1 background terminal running"):
+    with patch("scripts.ui.sidebar_ui_lib.status.run_tmux", return_value=activity):
+        assert effective_pane_status("%1", "codex", "project", {"status": "done"}) == "running"
 PY
