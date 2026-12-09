@@ -93,3 +93,51 @@ render.render_screen(screen, rows, "%1")
 if screen.refresh_count != 0:
     raise SystemExit("render_screen should skip refresh when the window shrank mid-draw")
 PY
+
+python3 - <<'PY'
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path("scripts/ui").resolve()))
+from sidebar_ui_lib import render
+
+render.curses.COLS = 24
+render.curses.LINES = 4
+render.curses.curs_set = lambda value: None
+
+
+class AttrScreen:
+    def __init__(self) -> None:
+        self.prefix_attrs: dict[int, int] = {}
+
+    def addnstr(self, y: int, x: int, value: str, width: int, attr: int = 0) -> None:
+        if x == 0 and value.strip():
+            self.prefix_attrs[y] = attr
+
+    def move(self, y: int, x: int) -> None:
+        pass
+
+    def refresh(self) -> None:
+        pass
+
+
+rows = [
+    {"kind": "session", "session": "work", "text": "├─ work"},
+    {"kind": "pane", "session": "work", "window": "@1", "pane_id": "%1", "text": "│  └─ claude"},
+]
+
+screen = AttrScreen()
+render.render_screen(screen, rows, "%1")
+if screen.prefix_attrs != {0: 0, 1: 0}:
+    raise SystemExit(f"tree lines should use the default color when no tree color is set, got {screen.prefix_attrs}")
+
+render._tree_attr = 512
+screen = AttrScreen()
+render.render_screen(screen, rows, "%1")
+if screen.prefix_attrs.get(0) != 512:
+    raise SystemExit(f"tree lines should use the configured tree color, got {screen.prefix_attrs}")
+if screen.prefix_attrs.get(1) != 0:
+    raise SystemExit(f"the selected row should keep the default color for its marker, got {screen.prefix_attrs}")
+PY

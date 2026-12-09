@@ -136,10 +136,13 @@ Set options with `set -g` in your tmux config.
 | `@tmux_pane_tree_scrolloff`               |   `8`   | Rows kept visible around the cursor, `0` off  |
 | `@tmux_pane_tree_icon_theme`              | `auto`  | `auto`, `ascii`, `unicode`, or `nerdfont`     |
 | `@tmux_pane_tree_icon_<app>`              |    —    | Override one app icon                         |
+| `@tmux_pane_tree_icon_session`            |    —    | Icon before session names                     |
+| `@tmux_pane_tree_icon_window`             |    —    | Icon before window names                      |
 | `@tmux_pane_tree_badge_<status>`          |    —    | Override one status badge                     |
 | `@tmux_pane_tree_color_session`           |    —    | Session name color, hex                       |
 | `@tmux_pane_tree_color_window`            |    —    | Window name color, hex                        |
 | `@tmux_pane_tree_color_pane`              |    —    | Pane name color, hex                          |
+| `@tmux_pane_tree_color_tree`              |    —    | Tree line color, hex                          |
 | `@tmux_pane_tree_install_agent_hooks`     |   `0`   | Install agent hooks when the plugin loads     |
 | `@tmux_pane_tree_<action>_shortcut`       |    —    | Override a sidebar shortcut (see below)       |
 
@@ -181,7 +184,8 @@ set -g @tmux_pane_tree_badge_running "*"
 set -g @tmux_pane_tree_badge_command_center "≡"
 ```
 
-**Colors.** Unset colors derive from your tmux theme.
+**Colors.** Unset colors derive from your tmux theme. Tree lines use the terminal
+foreground unless `@tmux_pane_tree_color_tree` is set; the selected row keeps it.
 
 ## Agent hooks
 

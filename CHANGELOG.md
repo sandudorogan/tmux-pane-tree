@@ -4,6 +4,9 @@ All notable project versions are documented here.
 
 ## Unreleased
 
+- Added `@tmux_pane_tree_icon_session` and `@tmux_pane_tree_icon_window` to show an icon before session and window names. Unset by default.
+- Added `@tmux_pane_tree_color_tree` to color the tree lines instead of using the terminal foreground. The selected row keeps the default color so its marker stays visible.
+
 ## 0.4.0
 
 - The sidebar re-reads its curses dimensions on `KEY_RESIZE` and survives a pane shrink instead of crashing.
