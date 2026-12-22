@@ -170,9 +170,11 @@ set -g @tmux_pane_tree_close_pane_shortcut dd
 host, else `ascii`. Installed is not the same as in use: if glyphs render
 wrong, or the session is remote, set the theme explicitly. Badges follow the
 theme. App ids for overrides: `claude`, `codex`, `opencode`, `cursor`, `pi`,
-`kiro`, `shell`, `node`, `python`, `git`, `lazygit`, `yazi`, `ranger`, `bb`,
+`kiro`, `rovo`, `shell`, `node`, `python`, `git`, `lazygit`, `yazi`, `ranger`, `bb`,
 `cat`, `clojure`, `java`, `less`, `vim`, `ssh`, `pager`, `top`, `tmux`,
 `unknown`.
+
+Rovo CLI panes use the `rovo` label and icon. There is no built-in Rovo status hook.
 
 ```tmux
 set -g @tmux_pane_tree_icon_theme ascii

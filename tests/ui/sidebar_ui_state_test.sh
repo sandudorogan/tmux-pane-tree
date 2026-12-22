@@ -50,6 +50,24 @@ case "$output" in
 esac
 
 fake_tmux_set_tree <<'EOF'
+work|@1|editor|%301|rovo|repo|1
+work|@1|editor|%302|atlassian_cli_rovodev|repo|0
+work|@1|editor|%303|atlassian_cli_r|repo|0
+work|@1|editor|%304|acli|jira|0
+work|@1|editor|%305|rovo-helper|repo|0
+EOF
+cat > "$TMUX_SIDEBAR_STATE_DIR/pane-%303.json" <<'EOF'
+{"pane_id":"%303","app":"claude","status":"running","updated_at":100}
+EOF
+
+output="$(python3 scripts/ui/sidebar-ui.py --dump-render 2>&1)"
+
+assert_eq "$(printf '%s\n' "$output" | grep -c 'R rovo$')" '3'
+assert_contains "$output" '? acli'
+assert_contains "$output" '? rovo-helper'
+assert_not_contains "$output" '⏳'
+
+fake_tmux_set_tree <<'EOF'
 work|@1|editor|%3|codex-aarch64-apple-darwin|codex-aarch64-apple-darwin|1
 EOF
 rm -f "$TMUX_SIDEBAR_STATE_DIR"/pane-*.json

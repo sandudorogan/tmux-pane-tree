@@ -4,6 +4,8 @@ All notable project versions are documented here.
 
 ## Unreleased
 
+- Recognize Rovo CLI panes by command name, including the truncated binary name reported by tmux.
+
 ## 0.4.0
 
 - The sidebar re-reads its curses dimensions on `KEY_RESIZE` and survives a pane shrink instead of crashing.
