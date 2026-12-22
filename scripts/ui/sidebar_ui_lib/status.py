@@ -248,6 +248,9 @@ def claude_title_status(title: str) -> str:
 
 
 def live_agent_app(command: str, title: str, state: dict | None) -> str:
+    # tmux can truncate the Rovo CLI binary name to 15 characters.
+    if normalize_token(command) in ("rovo", "atlassian_cli_rovodev", "atlassian_cli_r"):
+        return "rovo"
     if looks_like_codex(command) or looks_like_codex(title):
         return "codex"
     if looks_like_opencode(command) or looks_like_opencode(title):
@@ -329,6 +332,8 @@ def agent_terminal_status(pane_id: str, app: str, title: str) -> str:
 def effective_pane_status(pane_id: str, command: str, title: str, state: dict | None) -> str:
     live_app = live_agent_app(command, title, state)
     if not live_app:
+        return ""
+    if live_app == "rovo" and (state or {}).get("app") != "rovo":
         return ""
 
     status = str((state or {}).get("status", "")).strip().lower()
